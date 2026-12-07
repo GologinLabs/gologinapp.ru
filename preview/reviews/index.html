@@ -466,11 +466,11 @@ let buttonContent = document.querySelector("#downloadBtnMain .elementor-button-t
 	
 if (!buttonContent.classList.contains("popup_launch")) {
     button.addEventListener('click', function() {
-    processDownload();
+    
     }); 
 } else {
     button.addEventListener('click',function(){
-    elementorProFrontend.modules.popup.showPopup( {id:42432}, event);   
+       
 });
 }	
 
@@ -480,6 +480,7 @@ const slides = document.querySelectorAll('.manage-visible');
 let currentSlide = 0;
 
 function cycleNames() {
+    if (!slides.length) return;
     slides[currentSlide].classList.remove('active-animated');
 
     currentSlide = (currentSlide + 1) % slides.length;
