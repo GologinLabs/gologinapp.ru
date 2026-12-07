@@ -1,0 +1,1 @@
+var e=e=>{let t=matchMedia(`(prefers-reduced-motion: reduce)`).matches,n=new IntersectionObserver(e=>{for(let{target:n,isIntersecting:r}of e){let e=n;r?t?e.preload=`auto`:e.play().catch(()=>void 0):e.pause()}});for(let t of e)n.observe(t)};export{e as t};

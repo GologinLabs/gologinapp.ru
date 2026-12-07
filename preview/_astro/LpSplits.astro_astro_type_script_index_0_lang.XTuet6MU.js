@@ -1,0 +1,1 @@
+import{t as e}from"./play-on-screen.BDfOEhDK.js";e(document.querySelectorAll(`.lp-splits__video`));
