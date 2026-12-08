@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://gologinapp.ru/</loc></url>
-  <url><loc>https://gologinapp.ru/pricing/</loc></url>
-  <url><loc>https://gologinapp.ru/download/</loc></url>
-  <url><loc>https://gologinapp.ru/privacy/</loc></url>
-  <url><loc>https://gologinapp.ru/cookie-policy/</loc></url>
-  <url><loc>https://gologinapp.ru/terms-of-service/</loc></url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://gologinapp.ru/sitemap.xml</loc></sitemap>
+</sitemapindex>
