@@ -363,37 +363,67 @@ for (const title of document.querySelectorAll('.elementor-accordion .elementor-t
   });
 }
 
-// Elementor Pro's forms on pages moved from WordPress: its script sent them to WordPress, which
-// still runs the form's actions (mail, CRM), so they go there the same way. The message goes where
-// Elementor puts it, so a page's own script that dresses it up still finds it.
+// Elementor Pro's forms on pages moved from WordPress go to the site's forms gateway
+// (/api/forms/<form>, the worker): its form, by Elementor's form_id, and its JSON key for each field.
+// The words are the ones WordPress answered in every language. The message goes where Elementor
+// puts it, so a page's own script that dresses it up still finds it.
+const ELEMENTOR_FORMS = {
+  '3014e26': ['contact', { name: 'glgName', lastName: 'glgLastName', email: 'glgEmail', company: 'glgCompany', message: 'glgMessage', privacy: 'glgPrivacy', trap: 'field_d37a8d7' }],
+  '0c04f7f': ['api-key', { name: 'name', email: 'email', company: 'company', website: 'website', companySize: 'company_size', teamSize: 'team_size' }],
+  '3bac9d0': ['api-key', { name: 'name', email: 'email', company: 'company', website: 'website', companySize: 'company_size', teamSize: 'team_size' }],
+  a91759c: ['affiliate', { email: 'email' }],
+  da88e7: ['referral', { email: 'email' }],
+};
+const FORM_WORDS = {
+  sent: 'Your submission was successful.',
+  invalid: 'Your submission failed because of an error.',
+  busy: 'Too many submissions. Please try again in an hour.',
+  failed: 'Something went wrong. Please try again.',
+};
+const sendElementorForm = async (form) => {
+  const [name, fields] = ELEMENTOR_FORMS[form.elements.form_id?.value] ?? [];
+  if (!name) {
+    return 'failed';
+  }
+  const body = {};
+
+  for (const [key, field] of Object.entries(fields)) {
+    const input = form.elements[`form_fields[${field}]`];
+    body[key] = input?.type === 'checkbox' ? input.checked : (input?.value ?? '');
+  }
+  try {
+    const answer = await (
+      await fetch(`/api/forms/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    ).json();
+    return answer?.ok ? 'sent' : (answer?.error ?? 'failed');
+  } catch {
+    return 'failed';
+  }
+};
 for (const form of document.querySelectorAll('form.elementor-form')) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
-    const data = new FormData(form);
 
-    data.append('action', 'elementor_pro_forms_send_form');
-    data.append('referrer', location.href);
-    for (const old of form.querySelectorAll('.elementor-message')) old.remove();
-    if (button) button.disabled = true;
-    let answer = null;
-
-    try {
-      answer = await (await fetch('/wp-admin/admin-ajax.php', { method: 'POST', body: data })).json();
-    } catch {}
-    if (button) button.disabled = false;
-    const redirect = answer?.data?.data?.redirect_url;
-
-    if (answer?.success && redirect) {
-      location.href = redirect;
-      return;
+    for (const old of form.querySelectorAll('.elementor-message')) {
+      old.remove();
     }
-    if (answer?.success) form.reset();
+    if (button) {
+      button.disabled = true;
+    }
+    const result = await sendElementorForm(form);
+
+    if (button) {
+      button.disabled = false;
+    }
+    if (result === 'sent') {
+      form.reset();
+    }
     const message = document.createElement('div');
 
-    message.className = `elementor-message elementor-message-${answer?.success ? 'success' : 'danger'}`;
+    message.className = `elementor-message elementor-message-${result === 'sent' ? 'success' : 'danger'}`;
     message.setAttribute('role', 'alert');
-    message.textContent = answer?.data?.message || (answer?.success ? 'Thank you!' : 'Something went wrong. Please try again.');
+    message.textContent = FORM_WORDS[result] ?? FORM_WORDS.failed;
     form.append(message);
   });
 }
